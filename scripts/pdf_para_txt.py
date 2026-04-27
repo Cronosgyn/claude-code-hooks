@@ -130,7 +130,7 @@ def linha_e_marcador(linha):
     # Projudi: tipo de processo "PROCESSO CRIMINAL -> Procedimento Comum..."
     if 'processo criminal ->' in linha_lower or 'procedimento comum' in linha_lower:
         return True
-    # Projudi: nome de vara/comarca "TRINDADE - 2ª VARA CRIMINAL", "GOIANIA - 11ª VARA..."
+    # Projudi: nome de vara/comarca "MUNICIPIO - Nª VARA CRIMINAL"
     if re.match(r'^[a-záéíóúâêôãõç\s]+ - \d+[ªº°]?\s*(vara|juizado)', linha_lower):
         return True
     # Projudi: nome de comarca sem numero de vara "TRINDADE - 2ª Vara Criminal"
