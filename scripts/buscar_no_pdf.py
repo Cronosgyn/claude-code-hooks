@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Busca termos diretamente em PDF via PyMuPDF, retornando ID PJe e pagina.
+Busca termos diretamente em PDF via PyMuPDF, retornando ID PJe e página.
 
-Mais confiavel que converter para TXT + grep, pois:
+Mais confiável que converter para TXT + grep, pois:
 - Sem problemas de encoding ou bytes nulos
-- Extrai rodape PJe (Num. XXXXXXXXX - Pag. X) automaticamente
+- Extrai rodapé PJe (Num. XXXXXXXXX - Pág. X) automaticamente
 - Mostra contexto ao redor do termo encontrado
 
 Uso:
@@ -12,10 +12,10 @@ Uso:
     python buscar_no_pdf.py arquivo.pdf -f termos.txt  (um termo por linha)
 
 Exemplos:
-    python buscar_no_pdf.py processo.pdf "16/03/2017" "Joao da Silva"
+    python buscar_no_pdf.py processo.pdf "16/03/2017" "João da Silva"
     python buscar_no_pdf.py processo.pdf "termo1" "termo2" "termo3"
 
-Dependencias: PyMuPDF (fitz)
+Dependências: PyMuPDF (fitz)
 """
 
 import sys
@@ -23,7 +23,7 @@ import os
 import io
 import re
 
-# Forcar UTF-8 no stdout do Windows
+# Forçar UTF-8 no stdout do Windows
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
 
@@ -31,13 +31,13 @@ import fitz
 
 
 def extrair_rodape_pje(texto):
-    """Extrai ID PJe do rodape da pagina (formato: Num. XXXXXXXXX - Pag. X)."""
-    # Buscar padrao PJe
+    """Extrai ID PJe do rodapé da página (formato: Num. XXXXXXXXX - Pág. X)."""
+    # Buscar padrão PJe
     matches = re.findall(r"Num\.\s*(\d+)\s*-\s*P.g\.\s*(\d+)", texto)
     if matches:
-        num, pag = matches[-1]  # Ultimo match (rodape fica no final)
-        return f"Num. {num} - Pag. {pag}"
-    # Buscar padrao SEEU
+        num, pag = matches[-1]  # Último match (rodapé fica no final)
+        return f"Num. {num} - Pág. {pag}"
+    # Buscar padrão SEEU
     matches_seeu = re.findall(r"\[Seq\.\s*([\d.]+)\]", texto)
     if matches_seeu:
         return f"Seq. {matches_seeu[-1]}"
@@ -61,18 +61,18 @@ def buscar_no_pdf(caminho_pdf, termos, contexto=80, case_insensitive=False):
 
             if termo_busca in text_busca:
                 rodape = extrair_rodape_pje(text)
-                id_fmt = f"[ID {rodape.split('Num. ')[1].split(' - ')[0]} - pag. {rodape.split('Pag. ')[1]}]" if rodape and "Num." in rodape else f"({rodape})" if rodape else "(sem ID)"
+                id_fmt = f"[ID {rodape.split('Num. ')[1].split(' - ')[0]} - pág. {rodape.split('Pág. ')[1]}]" if rodape and "Num." in rodape else f"({rodape})" if rodape else "(sem ID)"
 
                 idx = text_busca.find(termo_busca)
                 ctx = text[max(0, idx - contexto):idx + len(termo) + contexto]
                 ctx = ctx.replace("\n", " ").strip()
 
-                print(f"  Pag PDF {i+1:>3} {id_fmt}")
+                print(f"  Pág PDF {i+1:>3} {id_fmt}")
                 print(f"    ...{ctx}...")
                 found = True
 
         if not found:
-            print("  NAO ENCONTRADO")
+            print("  NÃO ENCONTRADO")
         print()
 
     doc.close()
@@ -87,7 +87,7 @@ def main():
 
     caminho = sys.argv[1]
     if not os.path.exists(caminho):
-        print(f"ERRO: Arquivo nao encontrado: {caminho}")
+        print(f"ERRO: Arquivo não encontrado: {caminho}")
         sys.exit(1)
 
     # Parsear argumentos

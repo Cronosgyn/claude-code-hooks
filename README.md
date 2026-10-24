@@ -1,21 +1,23 @@
 # claude-code-toolkit
 
-Hooks e utilitarios para [Claude Code](https://docs.claude.com/en/docs/claude-code) focados em workflows de redacao profissional (juridica, academica, tecnica) em portugues.
+Hooks e utilitários para o [Claude Code](https://docs.claude.com/en/docs/claude-code) voltados a fluxos de redação profissional (jurídica, acadêmica, técnica) em português.
+
+Projeto irmão: [juris-oficial](https://github.com/carlos-jus/juris-oficial) – pesquisa de jurisprudência nas fontes oficiais dos tribunais (STF, STJ, TNU, TRF1 a TRF6, Turmas Recursais e TRUs).
 
 ## Hooks (Claude Code)
 
 | Hook | Evento | O que faz |
 |------|--------|-----------|
-| `hook-emdash-bloqueante.py` | PreToolUse Write/Edit | Bloqueia em-dash (U+2014) em `.html/.docx/.md/.txt`. Forca en-dash (U+2013), padrao tipografico correto para travessao em portugues. |
-| `hook-destructive-guard.py` | PreToolUse Bash | Detecta comandos destrutivos (`rm -rf`, `git reset --hard`, `git push --force`, `Remove-Item -Recurse -Force`, `format`, `diskpart`, `shutdown`) e exige confirmacao explicita. |
-| `hook-csv-warn.py` | PreToolUse Write | Avisa quando o Claude vai gerar `.csv` cru, sugerindo `.xlsx` formatado. Nao bloqueia. |
-| `hook-chrome-pdf-guard.py` | PreToolUse Bash | Bloqueia `chrome --headless --print-to-pdf` quando o caminho contem acentos (bug ERR_ACCESS_DENIED). Orienta usar `html_para_pdf.py`. |
-| `hook-read-guard.py` | PreToolUse Read | Bloqueia leitura direta de PDFs >500KB (forca conversao via `pdf_para_txt.py`); detecta `.html` que sao PDFs binarios disfarcados. |
-| `hook-memory-size-guard.py` | SessionStart | Alerta quando MEMORY.md ultrapassa 195 linhas / 22KB (margem para o limite oficial de 200/25KB). |
+| `hook-emdash-bloqueante.py` | PreToolUse Write/Edit | Bloqueia o travessão longo (em-dash, U+2014) em `.html/.docx/.md/.txt` e exige o meia-risca (en-dash, U+2013). |
+| `hook-destructive-guard.py` | PreToolUse Bash | Detecta comandos destrutivos (`rm -rf`, `git reset --hard`, `git push --force`, `Remove-Item -Recurse -Force`, `format`, `diskpart`, `shutdown`) e exige confirmação explícita. |
+| `hook-csv-warn.py` | PreToolUse Write | Avisa quando o Claude vai gerar `.csv` cru e sugere `.xlsx` formatado. Não bloqueia. |
+| `hook-chrome-pdf-guard.py` | PreToolUse Bash | Bloqueia `chrome --headless --print-to-pdf` quando o caminho tem acentos (defeito `ERR_ACCESS_DENIED`) e orienta usar `html_para_pdf.py`. |
+| `hook-read-guard.py` | PreToolUse Read | Bloqueia a leitura direta de PDFs acima de 500 KB (que trava a sessão) e manda converter com `pdf_para_txt.py`; detecta `.html` que na verdade são PDFs. |
+| `hook-memory-size-guard.py` | SessionStart | Alerta quando o `MEMORY.md` passa de 195 linhas ou 22 KB (margem para o limite oficial de 200 linhas / 25 KB). |
 
-### Instalacao
+### Instalação
 
-Adicione ao `~/.claude/settings.json`:
+Acrescente ao `~/.claude/settings.json`:
 
 ```json
 {
@@ -49,24 +51,24 @@ Adicione ao `~/.claude/settings.json`:
 }
 ```
 
-## Scripts utilitarios
+## Scripts utilitários
 
 ### `scripts/pdf_para_txt.py`
-OCR seletivo: extrai texto nativo onde existe e aplica Tesseract (lang=por) apenas em paginas-imagem. Inclui deteccao de orientacao, tiling para imagens grandes (>8000px), filtro de cabecalho/rodape de sistemas processuais brasileiros (PJe, SEEU, Projudi, ePol).
+OCR seletivo: extrai o texto nativo onde ele existe e aplica o Tesseract (idioma `por`) só nas páginas que são imagem. Detecta a orientação da página, divide imagens grandes (acima de 8.000 px) e filtra cabeçalhos e rodapés dos sistemas processuais brasileiros (PJe, SEEU, Projudi, ePol).
 
 ```bash
 python scripts/pdf_para_txt.py arquivo.pdf
 ```
 
 ### `scripts/html_para_pdf.py`
-Converte HTML para PDF via Edge/Chrome headless contornando bug `ERR_ACCESS_DENIED 0x5` em caminhos com acentos. Workaround: gera em `~/Downloads` e move com `shutil`.
+Converte HTML em PDF pelo Edge/Chrome em modo headless, contornando o defeito `ERR_ACCESS_DENIED 0x5` em caminhos com acentos (gera em `~/Downloads` e move com `shutil`).
 
 ```bash
 python scripts/html_para_pdf.py entrada.html [saida.pdf] [--abrir]
 ```
 
 ### `scripts/buscar_no_pdf.py`
-Full-text search em PDF via PyMuPDF, retornando ID PJe / Sequencia SEEU + numero de pagina + contexto. Mais confiavel que `pdftotext | grep` (sem problemas de encoding).
+Busca textual em PDF pelo PyMuPDF, devolvendo o ID do PJe ou a Sequência do SEEU, o número da página e o contexto. Mais confiável que `pdftotext | grep` (sem problemas de codificação).
 
 ```bash
 python scripts/buscar_no_pdf.py processo.pdf "termo1" "termo2"
@@ -74,25 +76,24 @@ python scripts/buscar_no_pdf.py processo.pdf -f termos.txt -i
 ```
 
 ### `scripts/normalizar_tipografia.py`
-Normalizador de tipografia em massa para `.md/.html/.txt`: em-dash -> en-dash, aspas retas -> aspas curvas, `...` -> `…`. Preserva blocos de codigo, comentarios HTML, atributos de tags. Backup automatico.
+Normaliza a tipografia em massa em `.md/.html/.txt`: em-dash → en-dash, aspas retas → aspas curvas, `...` → `…`. Preserva blocos de código, comentários HTML e atributos de tags. Faz backup automático.
 
 ```bash
 python scripts/normalizar_tipografia.py --path ./docs --only all --dry-run
 ```
 
-## Dependencias
+## Dependências
 
 ```bash
 pip install PyMuPDF pytesseract Pillow
 ```
 
-E [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) com `por.traineddata` (apenas para `pdf_para_txt.py`).
+E o [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) com `por.traineddata` (só para o `pdf_para_txt.py`).
 
-## Licenca
+## Licença
 
 MIT. Veja [LICENSE](./LICENSE).
 
-## Contribuicoes
+## Contribuições
 
-Issues e PRs benvindos. Estes hooks foram extraidos de um workflow real de producao
-(redacao juridica em portugues brasileiro) e generalizados.
+*Issues* e *pull requests* são bem-vindos. Estes hooks foram extraídos de um fluxo real de produção (redação jurídica em português do Brasil) e generalizados.
